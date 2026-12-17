@@ -185,8 +185,12 @@ def agendar(request, slug):
         categoria_selecionada = ""
 
     servicos = todos_servicos
+
     if categoria_selecionada:
-        servicos = servicos.filter(categoria=categoria_selecionada)
+       servicos = servicos.filter(categoria=categoria_selecionada)
+
+    if not categoria_selecionada:
+        servicos = todos_servicos
     else:
         servicos = servicos.none()
 
