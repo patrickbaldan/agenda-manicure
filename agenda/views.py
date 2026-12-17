@@ -219,12 +219,11 @@ def agendar(request, slug):
 
     return render(request, "agenda/agendar.html", contexto)
 
+
 def inicio(request):
     profissionais = Profissional.objects.all()
     return render(
         request,
         "agenda/inicio.html",
         {"profissionais": profissionais}
-        "categorias": categorias,
-        "categoria_selecionada": categoria_selecionada,
     )
