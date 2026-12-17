@@ -125,10 +125,29 @@
           <h2 class="h5 mb-3"><span class="passo">1.</span> Escolha o serviço e a data</h2>
 
           {% if servicos %}
-            <form method="get" action="{% url 'agenda:agendar' profissional.slug %}" onchange="this.form.submit()">
+  <h3 class="h6 fw-bold mb-3">Escolha uma categoria:</h3>
+
+  <div class="row g-2 mb-4">
+    {% for codigo, nome in categorias %}
+      <div class="col-6">
+        <a href="?categoria={{ codigo }}"
+           class="btn {% if categoria_selecionada == codigo %}btn-rosa{% else %}btn-outline-rosa{% endif %} w-100 btn-lg-toque">
+          {{ nome }}
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if categoria_selecionada %}
+    <h3 class="h6 fw-bold mb-3">Escolha o serviço:</h3>
+
+    <form method="get" action="{% url 'agenda:agendar' profissional.slug %}">
+      <input type="hidden" name="categoria" value="{{ categoria_selecionada }}">
+      <input type="hidden" name="data" value="{{ data_selecionada }}">
 
               <div class="mb-3">
                 {% for s in servicos %}
+                
                   <input type="radio" class="btn-check" name="servico"
                          id="servico{{ s.id }}" value="{{ s.id }}"
                          {% if servico_selecionado.id == s.id %}checked{% endif %}
@@ -153,7 +172,10 @@
               <button type="submit" class="btn btn-outline-rosa w-100 btn-lg-toque">
                 Ver horários disponíveis
               </button>
-            </form>
+                       </form>
+          {% else %}
+            <p class="text-muted mb-0">Escolha uma categoria para ver os serviços.</p>
+          {% endif %}
           {% else %}
             <p class="text-muted mb-0">Esta profissional ainda não cadastrou serviços.</p>
           {% endif %}

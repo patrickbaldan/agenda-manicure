@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .models import Agendamento, Profissional
+from .models import Agendamento, Profissional, Servico
 
 INTERVALO_MINUTOS = 30
 
@@ -104,12 +104,13 @@ def montar_link_whatsapp(profissional, agendamento):
 # View principal
 # ---------------------------------------------------------------------------
 
+
 def agendar(request, slug):
     profissional = get_object_or_404(Profissional, slug=slug)
-    servicos = profissional.servicos.all()
+    todos_servicos = profissional.servicos.all()
+    categorias = Servico.CATEGORIA_CHOICES
     hoje = timezone.localdate()
 
-    # ------------------------- POST: salvar agendamento ----------------------
     if request.method == "POST":
         servico_id = request.POST.get("servico", "")
         data_texto = request.POST.get("data", "")
@@ -120,20 +121,16 @@ def agendar(request, slug):
         servico = buscar_servico(profissional, servico_id)
         dia = ler_data(data_texto)
 
-        # 1) Serviço e data precisam ser válidos
         if servico is None or dia is None or dia < hoje:
             messages.error(request, "Escolha o serviço e uma data válida para continuar.")
             return redirect("agenda:agendar", slug=slug)
 
-        # Para voltar à mesma tela já com serviço e data escolhidos
-        voltar = f"{request.path}?{urlencode({'servico': servico.id, 'data': dia.isoformat()})}"
+        voltar = f"{request.path}?{urlencode({'categoria': servico.categoria, 'servico': servico.id, 'data': dia.isoformat()})}"
 
-        # 2) Dados do cliente
         if not nome or len(whatsapp) < 10:
             messages.error(request, "Informe seu nome e um WhatsApp válido (com DDD).")
             return redirect(voltar)
 
-        # 3) O horário ainda está livre? (recalcula na hora de salvar)
         livres = calcular_horarios_livres(profissional, servico, dia)
         livres_texto = [h.strftime("%H:%M") for h in livres]
 
@@ -155,11 +152,9 @@ def agendar(request, slug):
             hora_inicio=hora_inicio,
         )
 
-        # Guarda o id na sessão e redireciona (evita reenviar o formulário ao atualizar)
         request.session["ultimo_agendamento"] = agendamento.id
         return redirect("agenda:agendar", slug=slug)
 
-    # ------------------------- GET: mostrar a página -------------------------
     agendamento = None
     link_whatsapp = None
 
@@ -174,20 +169,46 @@ def agendar(request, slug):
         if agendamento:
             link_whatsapp = montar_link_whatsapp(profissional, agendamento)
 
-    servico_selecionado = buscar_servico(profissional, request.GET.get("servico"))
+    servico_selecionado = buscar_servico(
+        profissional,
+        request.GET.get("servico")
+    )
+
+    categoria_selecionada = request.GET.get("categoria", "")
+
+    categorias_validas = [codigo for codigo, nome in categorias]
+
+    if servico_selecionado:
+        categoria_selecionada = servico_selecionado.categoria
+
+    if categoria_selecionada not in categorias_validas:
+        categoria_selecionada = ""
+
+    servicos = todos_servicos
+    if categoria_selecionada:
+        servicos = servicos.filter(categoria=categoria_selecionada)
+    else:
+        servicos = servicos.none()
 
     dia = ler_data(request.GET.get("data")) or hoje
+
     if dia < hoje:
         messages.warning(request, "Essa data já passou. Mostrando os horários de hoje.")
         dia = hoje
 
     horarios = []
     if servico_selecionado:
-        horarios = calcular_horarios_livres(profissional, servico_selecionado, dia)
+        horarios = calcular_horarios_livres(
+            profissional,
+            servico_selecionado,
+            dia
+        )
 
     contexto = {
         "profissional": profissional,
         "servicos": servicos,
+        "categorias": categorias,
+        "categoria_selecionada": categoria_selecionada,
         "servico_selecionado": servico_selecionado,
         "data_selecionada": dia.isoformat(),
         "hoje": hoje.isoformat(),
@@ -195,4 +216,15 @@ def agendar(request, slug):
         "agendamento": agendamento,
         "link_whatsapp": link_whatsapp,
     }
+
     return render(request, "agenda/agendar.html", contexto)
+
+def inicio(request):
+    profissionais = Profissional.objects.all()
+    return render(
+        request,
+        "agenda/inicio.html",
+        {"profissionais": profissionais}
+        "categorias": categorias,
+        "categoria_selecionada": categoria_selecionada,
+    )
