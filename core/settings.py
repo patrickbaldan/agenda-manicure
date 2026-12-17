@@ -31,11 +31,14 @@ ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
     '192.168.1.39',
+    'patrickbaldan.pythonanywhere.com',
     'soniadesine.pythonanywhere.com',
 ]
 
-CSRF_TRUSTED_ORIGINS = ['https://soniadesine.pythonanywhere.com']
-
+CSRF_TRUSTED_ORIGINS = [
+    'https://patrickbaldan.pythonanywhere.com',
+    'https://soniadesine.pythonanywhere.com',
+]
 # Application definition
 
 INSTALLED_APPS = [
