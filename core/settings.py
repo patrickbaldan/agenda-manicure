@@ -33,11 +33,14 @@ ALLOWED_HOSTS = [
     '192.168.1.39',
     'patrickbaldan.pythonanywhere.com',
     'soniadesigner.pythonanywhere.com',
+    'soniadesingner.pythonanywhere.com',
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://patrickbaldan.pythonanywhere.com',
     'https://soniadesigner.pythonanywhere.com',
+    'https://soniadesingner.pythonanywhere.com',
+     
 ]
 # Application definition
 
