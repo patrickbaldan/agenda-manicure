@@ -10,9 +10,12 @@ class ProfissionalAdmin(admin.ModelAdmin):
     prepopulated_fields = {"slug": ("nome_salao",)}
 
 
+
 @admin.register(Servico)
 class ServicoAdmin(admin.ModelAdmin):
-    list_display = ("nome", "profissional", "preco", "duracao_minutos")
+    list_display = ("nome", "categoria", "profissional", "preco", "duracao_minutos")
+    list_filter = ("categoria", "profissional")
+
 
 
 @admin.register(Agendamento)
